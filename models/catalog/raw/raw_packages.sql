@@ -1,6 +1,8 @@
 {# CKAN API package_search の生データ（1 行 = 1 データセット）。
    pipelines/ckan.py が data/catalog/packages.ndjson に保存する。
-   入れ子（organization / resources / tags）は JSON のまま持ち、展開と型変換は stg で行う。 #}
+   入れ子（organization / resources / tags）は JSON のまま持ち、展開と型変換は stg で行う。
+   data.gov.au の検索結果には、同じ name（URL の末尾）で id が違う行が 100 件余り混ざる。
+   CKAN の name は 1 つしかないはずなので、更新日時が新しい方だけを残す。 #}
 
 select *
 from read_json(
@@ -27,3 +29,4 @@ from read_json(
         'tags': 'JSON'
     }
 )
+qualify row_number() over (partition by name order by metadata_modified desc, id) = 1
