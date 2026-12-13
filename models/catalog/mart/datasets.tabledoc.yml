@@ -1,0 +1,48 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title: Datasets
+description: |-
+  Every dataset listed on data.gov.au. One row is one dataset. Join resources and dataset_tags on package_id, and organizations on organization_code.
+primary_key: [package_id]
+sources: [catalog]
+columns:
+  - name: package_id
+    title: Package ID
+    description: CKAN's internal UUID of the dataset
+  - name: dataset_code
+    title: Dataset code
+    description: The dataset's name in the URL of its page
+  - name: title
+    title: Title
+  - name: description
+    title: Description
+    description: The publisher's description, often in Markdown
+  - name: organization_code
+    title: Organisation code
+    description: The same as organization_code in organizations
+    dimension: categorical
+  - name: organization_title
+    title: Organisation
+  - name: license_id
+    title: Licence ID
+    description: The licence the publisher chose for the dataset, as the portal names it (cc-by-4.0, say)
+    dimension: categorical
+  - name: license_title
+    title: Licence
+  - name: license_url
+    title: Licence URL
+  - name: maintainer
+    title: Maintainer
+  - name: num_resources
+    title: Number of files
+  - name: metadata_created
+    title: Listed at
+    dimension: time
+    granularity: second
+  - name: metadata_modified
+    title: Metadata last modified
+    description: When the dataset's entry last changed. Use it to see which datasets were updated
+    dimension: time
+    granularity: second
+  - name: portal_url
+    title: Portal URL
+    description: The dataset's page on data.gov.au

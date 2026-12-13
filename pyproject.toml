@@ -1,0 +1,24 @@
+[project]
+name = "dataset-data-gov-au"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "fdl-cli>=0.19.0",
+    "dbt-core>=1.11.2",
+    "dbt-duckdb>=1.10.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.uv]
+# ビルドは scripts/build.sh で uv run を通るので、既定で dev を入れるとビルド環境に
+# pytest が混ざる。テストは `uv run --group dev pytest` で明示的に入れる
+default-groups = []
+
+[tool.pytest.ini_options]
+# pipelines と shared（dataset-shared の clone）を import できるようにリポジトリ直下を sys.path に入れる
+pythonpath = ["."]
+testpaths = ["tests/pipelines"]

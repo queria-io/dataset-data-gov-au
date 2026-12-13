@@ -1,0 +1,27 @@
+{# CKAN API package_search の生データ（1 行 = 1 データセット）。
+   pipelines/ckan.py が data/catalog/packages.ndjson に保存する。
+   入れ子（organization / resources / tags）は JSON のまま持ち、展開と型変換は stg で行う。 #}
+
+select *
+from read_json(
+    'data/catalog/packages.ndjson',
+    format='newline_delimited',
+    columns={
+        'id': 'VARCHAR',
+        'name': 'VARCHAR',
+        'title': 'VARCHAR',
+        'notes': 'VARCHAR',
+        'license_id': 'VARCHAR',
+        'license_title': 'VARCHAR',
+        'license_url': 'VARCHAR',
+        'maintainer': 'VARCHAR',
+        'metadata_created': 'VARCHAR',
+        'metadata_modified': 'VARCHAR',
+        'num_resources': 'VARCHAR',
+        'state': 'VARCHAR',
+        'type': 'VARCHAR',
+        'organization': 'JSON',
+        'resources': 'JSON',
+        'tags': 'JSON'
+    }
+)

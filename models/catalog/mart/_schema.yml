@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: datasets
+    access: public
+    columns:
+      - name: package_id
+        data_tests: [unique, not_null]
+      - name: dataset_code
+        data_tests: [unique, not_null]
+      - name: title
+      - name: description
+      - name: organization_code
+      - name: organization_title
+      - name: license_id
+      - name: license_title
+      - name: license_url
+      - name: maintainer
+      - name: num_resources
+      - name: metadata_created
+      - name: metadata_modified
+      - name: portal_url
+
+  - name: resources
+    access: public
+    columns:
+      - name: resource_id
+        data_tests: [unique, not_null]
+      - name: package_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('datasets')
+                field: package_id
+      - name: name
+      - name: description
+      - name: format
+      - name: url
+      - name: mimetype
+      - name: size_bytes
+      - name: created
+      - name: last_modified
+      - name: resource_position
+
+  - name: dataset_tags
+    access: public
+    columns:
+      - name: package_id
+        data_tests: [not_null]
+      - name: tag
+        data_tests: [not_null]
+
+  - name: organizations
+    access: public
+    columns:
+      - name: organization_code
+        data_tests: [unique, not_null]
+      - name: title
+      - name: description
+      - name: dataset_count
