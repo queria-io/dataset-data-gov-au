@@ -1,0 +1,9 @@
+# PR のビルド確認用。公開ストレージには書かず、手元の DuckDB ファイルに作る
+data_gov_au:
+  target: default
+  outputs:
+    default:
+      type: duckdb
+      path: target/data_gov_au.duckdb
+      schema: main
+      threads: 1

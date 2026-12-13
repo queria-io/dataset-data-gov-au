@@ -1,0 +1,13 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title: Dataset tags
+description: |-
+  The tags (keywords) of every dataset on data.gov.au. One row is one tag of one dataset.
+primary_key: [package_id, tag]
+sources: [catalog]
+columns:
+  - name: package_id
+    title: Package ID
+    description: The same as package_id in datasets
+  - name: tag
+    title: Tag
+    dimension: categorical

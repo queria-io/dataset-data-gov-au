@@ -1,0 +1,26 @@
+name: "data_gov_au"
+version: "1.0.0"
+
+profile: "data_gov_au"
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros", "shared/macros"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  # CKAN のルート。main.py の PORTAL と同じ値にする
+  portal: "https://data.gov.au/data"
+
+models:
+  data_gov_au:
+    +database: data_gov_au
+    +materialized: table
+    catalog:
+      raw:
+        +materialized: ephemeral
+      stg:
+        +materialized: ephemeral

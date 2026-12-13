@@ -1,0 +1,43 @@
+$schema: https://tabledoc.queria.io/schemas/dataset/v1.json
+name: data_gov_au
+title:
+  en: data.gov.au catalog
+  ja: data.gov.au カタログ
+description:
+  en: |-
+    Every dataset listed on data.gov.au, the Australian Government's open data portal, with its files, tags and publishing organisations. Use it to find which agency publishes what, in which format and under which licence, and to follow the download URL of a file.
+
+    Source: data.gov.au (CKAN API). Processed by Queria.
+  ja: |-
+    オーストラリア政府のオープンデータポータル data.gov.au に載っている全データセットと、その配布ファイル・タグ・提供組織の一覧です。どの機関が何をどの形式・ライセンスで出しているかを探し、ファイルのダウンロード URL をたどるのに使えます。
+
+    出典：data.gov.au（CKAN API）。Queria が加工したものです。
+language: en
+topics:
+  - Australia
+  - open data
+  - catalog
+  - metadata
+  - CKAN
+synonyms:
+  - data.gov.au
+  - Australian Government open data
+update_frequency: weekly
+spatial_coverage: [AU]
+licenses:
+  - CC-BY-4.0
+sources:
+  - id: catalog
+    title: data.gov.au
+    url: https://data.gov.au/
+  - id: copyright
+    title: data.gov.au Disclaimer and Copyright
+    url: https://data.gov.au/node/25
+contributors:
+  - id: data-gov-au
+    title: data.gov.au
+    url: https://data.gov.au/
+    roles: [publisher]
+schemas:
+  - name: catalog
+    title: Catalog

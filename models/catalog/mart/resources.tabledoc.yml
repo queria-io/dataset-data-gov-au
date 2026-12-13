@@ -1,0 +1,38 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title: Files
+description: |-
+  The files (CKAN resources) of every dataset on data.gov.au, with their format and download URL. One row is one file.
+primary_key: [resource_id]
+sources: [catalog]
+columns:
+  - name: resource_id
+    title: Resource ID
+  - name: package_id
+    title: Package ID
+    description: The same as package_id in datasets
+  - name: name
+    title: Name
+  - name: description
+    title: Description
+  - name: format
+    title: Format
+    description: The format the publisher gave, in upper case (CSV, XLSX, GEOJSON, API and so on)
+    dimension: categorical
+  - name: url
+    title: URL
+    description: Where the file is downloaded from. Some point to a web page or an API rather than a file
+  - name: mimetype
+    title: Media type
+  - name: size_bytes
+    title: Size (bytes)
+  - name: created
+    title: Created at
+    dimension: time
+    granularity: second
+  - name: last_modified
+    title: Last modified
+    dimension: time
+    granularity: second
+  - name: resource_position
+    title: Position
+    description: The file's place in its dataset's list, from 0
