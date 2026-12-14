@@ -1,29 +1,36 @@
-# dataset-data-gov-au
+# data.gov.au catalog
 
-オーストラリア政府のオープンデータポータル [data.gov.au](https://data.gov.au/) のカタログ（全データセット・配布ファイル・タグ・提供組織）を Queria のデータセット `data_gov_au` にする。
+The catalog of [data.gov.au](https://data.gov.au/), the Australian Government's open data portal, as a Queria dataset (`data_gov_au`): every dataset, its files, tags and publishing organisation, as tables you can query with SQL.
 
-## 仕組み
+## Tables
 
-1. `pipelines/ckan.py` が CKAN の Action API（`package_search` と `organization_list`）を全件ページングして `data/catalog/*.ndjson` に書く。ポータルの URL を引数に取り、data.gov.au に固有のことは書かない
-2. dbt が `models/catalog/` の raw → stg → mart で `catalog.datasets`・`catalog.resources`・`catalog.dataset_tags`・`catalog.organizations` を作る
+- `catalog.datasets`: one row per dataset (about 140,000), with its title, description, publisher, licence and dates
+- `catalog.resources`: the files and links of each dataset, with format and URL
+- `catalog.dataset_tags`: the tags of each dataset
+- `catalog.organizations`: the publishing organisations
 
-毎回全件を取り直す（約 3 万件、package_search は 1,000 件ずつ）。差分取得はしない。
+## How it works
 
-読み手は dataset-metro-tokyo の `pipelines/ckan.py` を写して一般化したもの。2 つ目の CKAN ポータル（カナダ）を読むときに dataset-shared にまとめる。
+1. `pipelines/ckan.py` pages through the whole catalog with the CKAN Action API (`package_search` and `organization_list`) and writes `data/catalog/*.ndjson`. It takes the portal URL as an argument and has nothing specific to data.gov.au
+2. dbt builds `catalog.datasets`, `catalog.resources`, `catalog.dataset_tags` and `catalog.organizations` through raw → stg → mart in `models/catalog/`
 
-## 動かす
+Every run fetches the whole catalog again (`package_search` returns 1,000 datasets per page). There is no incremental fetch.
+
+The reader is a generalised copy of `pipelines/ckan.py` in dataset-metro-tokyo. It will move to dataset-shared when a second CKAN portal (Canada) is added.
+
+## Run it
 
 ```bash
 git clone https://github.com/queria-io/dataset-shared.git shared
 uv sync
 uv run --group dev pytest
 uv run python -c "import main; main.fetch()"
-uv run dbt build --profiles-dir ci   # 公開しないビルド
-scripts/build.sh                     # ビルドして Queria に公開する
+uv run dbt build --profiles-dir ci   # build without publishing
+scripts/build.sh                     # build and publish to Queria
 ```
 
-main に入ると GitHub Actions の Apply（`.github/workflows/sync.yml`）が Queria に公開する。定期実行は毎週月曜。
+When a change lands on main, the Apply workflow (`.github/workflows/sync.yml`) publishes the dataset to Queria. It also runs every week, on Monday at 03:17 Japan time (Sunday 18:17 UTC).
 
-## ライセンス
+## Licence
 
-data.gov.au のサイト上の内容は Creative Commons Attribution（最新版、CC BY 4.0）で提供されている（[Disclaimer and Copyright](https://data.gov.au/node/25)）。各データセットのデータ自体のライセンスは `catalog.datasets.license_id` に出版元が付けたもの。
+The content of the data.gov.au site is provided under Creative Commons Attribution (latest version, CC BY 4.0) ([Disclaimer and Copyright](https://data.gov.au/node/25)). Each dataset's own data is under the licence its publisher chose, shown in `catalog.datasets.license_id`.
