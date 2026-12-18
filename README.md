@@ -7,7 +7,7 @@
 1. `pipelines/ckan.py` が CKAN の Action API（`package_search` と `organization_list`）を全件ページングして `data/catalog/*.ndjson` に書く。ポータルの URL を引数に取り、data.gov.au に固有のことは書かない
 2. dbt が `models/catalog/` の raw → stg → mart で `catalog.datasets`・`catalog.resources`・`catalog.dataset_tags`・`catalog.organizations` を作る
 
-毎回全件を取り直す（約 3 万件、package_search は 1,000 件ずつ）。差分取得はしない。
+毎回全件を取り直す（package_search は 500 件ずつ）。通信の再試行後もタイムアウトした場合、同じ位置から 250 件、125 件と取得単位を下げる。125 件でも時間切れなら処理を止める。
 
 読み手は dataset-metro-tokyo の `pipelines/ckan.py` を写して一般化したもの。2 つ目の CKAN ポータル（カナダ）を読むときに dataset-shared にまとめる。
 
