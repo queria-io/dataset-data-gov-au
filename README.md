@@ -14,7 +14,7 @@ The catalog of [data.gov.au](https://data.gov.au/), the Australian Government's 
 1. `pipelines/ckan.py` pages through the whole catalog with the CKAN Action API (`package_search` and `organization_list`) and writes `data/catalog/*.ndjson`. It takes the portal URL as an argument and has nothing specific to data.gov.au
 2. dbt builds `catalog.datasets`, `catalog.resources`, `catalog.dataset_tags` and `catalog.organizations` through raw → stg → mart in `models/catalog/`
 
-Every run fetches the whole catalog again (`package_search` returns 1,000 datasets per page). There is no incremental fetch.
+Every run fetches the whole catalog again (`package_search` returns 500 datasets per page). There is no incremental fetch. If a page still times out after retries, the same offset is fetched again in pages of 250, then 125; if 125 also times out, the run stops.
 
 The reader is a generalised copy of `pipelines/ckan.py` in dataset-metro-tokyo. It will move to dataset-shared when a second CKAN portal (Canada) is added.
 

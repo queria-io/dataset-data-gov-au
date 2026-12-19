@@ -74,3 +74,33 @@ def test_an_api_error_is_raised():
 
     with pytest.raises(RuntimeError, match="package_search"):
         list(ckan.packages(PORTAL, get=get, wait=0))
+
+
+def test_timeout_retries_same_position_with_smaller_pages():
+    sizes = []
+
+    def get(url):
+        query = parse_qs(urlsplit(url).query)
+        start, rows = int(query["start"][0]), int(query["rows"][0])
+        sizes.append((start, rows))
+        if start == 1 and rows > 125:
+            raise TimeoutError
+        return json.dumps({"success": True, "result": {"count": 3, "results": [{"id": start}]}}).encode()
+
+    assert list(ckan.packages(PORTAL, get, wait=0)) == [{"id": i} for i in range(3)]
+    assert sizes == [(0, 500), (1, 500), (1, 250), (1, 125), (2, 125)]
+
+
+def test_persistent_timeout_keeps_previous_packages(tmp_path):
+    path = tmp_path / "packages.ndjson"
+    path.write_text("previous")
+    calls = []
+
+    def get(url):
+        calls.append(url)
+        raise TimeoutError
+
+    with pytest.raises(TimeoutError):
+        ckan.download_catalog(PORTAL, tmp_path, get=get, wait=0)
+    assert len(calls) == 3
+    assert path.read_text() == "previous"
