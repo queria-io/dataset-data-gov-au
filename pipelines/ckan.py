@@ -4,7 +4,7 @@ dataset-metro-tokyo の pipelines/ckan.py を、ポータルの URL を引数に
 国やポータルに固有のことは書かない。2 つ目の CKAN ポータル（カナダ）を読むときに
 dataset-shared にまとめる前提で、ここでは Queria の共通部品（shared/fetch.py）だけに頼る。
 
-- package_search を rows=1000 で全件ページングする。並びは name で固定し、
+- package_search を最大 500 件ずつ全件ページングする。並びは name で固定し、
   取得中に更新があってもページの境目で行が動きにくくする。同じ id は 1 度だけ書く
 - organization_list(all_fields) を offset でページングする。1 回に返る件数は
   CKAN の設定（group_and_organization_list_all_fields_max、既定 25）で頭打ちになる
@@ -23,8 +23,8 @@ from shared.fetch import fetch, replacing
 logger = logging.getLogger("pipelines")
 
 USER_AGENT = "queria-build (+https://queria.io)"
-# package_search の rows の上限（CKAN の既定の ckan.search.rows_max）
-PAGE_SIZE = 1000
+PAGE_SIZE = 500
+MIN_PAGE_SIZE = 125
 # リクエストの間に空ける秒数
 REQUEST_INTERVAL = 0.5
 
@@ -47,8 +47,18 @@ def packages(portal: str, get: Get = _fetch, wait: float = REQUEST_INTERVAL) -> 
     """全データセットを 1 件ずつ返す。"""
     seen: set[str] = set()
     start = 0
+    rows = PAGE_SIZE
     while True:
-        result = action(portal, "package_search", {"rows": PAGE_SIZE, "start": start, "sort": "name asc"}, get)
+        try:
+            result = action(portal, "package_search", {"rows": rows, "start": start, "sort": "name asc"}, get)
+        except TimeoutError:
+            # 通信の再試行を使い切ったページは、先頭位置を変えずに応答を小さくする。
+            if rows <= MIN_PAGE_SIZE:
+                raise
+            rows = max(MIN_PAGE_SIZE, rows // 2)
+            logger.warning("package_search: timeout at start=%d, reducing rows to %d", start, rows)
+            time.sleep(wait)
+            continue
         for package in result["results"]:
             if package["id"] not in seen:
                 seen.add(package["id"])
