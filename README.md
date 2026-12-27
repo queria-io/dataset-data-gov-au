@@ -34,3 +34,7 @@ When a change lands on main, the Apply workflow (`.github/workflows/sync.yml`) p
 ## Licence
 
 The content of the data.gov.au site is provided under Creative Commons Attribution (latest version, CC BY 4.0) ([Disclaimer and Copyright](https://data.gov.au/node/25)). Each dataset's own data is under the licence its publisher chose, shown in `catalog.datasets.license_id`.
+
+## Code license
+
+The code in this repository is licensed under [MIT](LICENSE.md). The license does not cover the data. See the source notes for the terms that apply to the data.
