@@ -1,4 +1,5 @@
-$schema: https://tabledoc.queria.io/schemas/table/v1.json
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: catalog.resources
 title: Files
 description: |-
   The files (CKAN resources) of every dataset on data.gov.au, with their format and download URL. One row is one file.

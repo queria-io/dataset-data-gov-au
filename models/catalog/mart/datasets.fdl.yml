@@ -1,4 +1,5 @@
-$schema: https://tabledoc.queria.io/schemas/table/v1.json
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: catalog.datasets
 title: Datasets
 description: |-
   Every dataset listed on data.gov.au. One row is one dataset. Join resources and dataset_tags on package_id, and organizations on organization_code.
